@@ -32,6 +32,29 @@ func (sub *SubChunk) ConvertBlockNetworkHashesToRuntimeIDs(br BlockRegistry) {
 	}
 }
 
+// RemapRuntimeIDs applies fn to every block palette entry in the chunk.
+func (chunk *Chunk) RemapRuntimeIDs(fn func(uint32) uint32) {
+	if chunk == nil || fn == nil {
+		return
+	}
+	for _, sub := range chunk.sub {
+		sub.RemapRuntimeIDs(fn)
+	}
+}
+
+// RemapRuntimeIDs applies fn to every block palette entry in the sub-chunk.
+func (sub *SubChunk) RemapRuntimeIDs(fn func(uint32) uint32) {
+	if sub == nil || fn == nil {
+		return
+	}
+	for _, storage := range sub.storages {
+		if storage == nil {
+			continue
+		}
+		storage.palette.Replace(fn)
+	}
+}
+
 // EncodeWithBlockNetworkHashes encodes c for the network with block palette runtime IDs converted to network hashes.
 // The chunk is cloned before conversion, so the source chunk remains in registry runtime-ID form. Unknown runtime IDs
 // are preserved unchanged.
