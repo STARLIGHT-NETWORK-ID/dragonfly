@@ -83,7 +83,11 @@ func canStoreInShulkerBox(s item.Stack, _ int) bool {
 }
 
 func (s ShulkerBox) Model() world.BlockModel {
-	return model.Shulker{Facing: s.Facing, Progress: s.progress.Load()}
+	var progress int32
+	if s.progress != nil {
+		progress = s.progress.Load()
+	}
+	return model.Shulker{Facing: s.Facing, Progress: progress}
 }
 
 func (s ShulkerBox) WithName(a ...any) world.Item {
